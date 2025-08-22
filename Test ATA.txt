@@ -1,0 +1,577 @@
+import React, { useMemo, useState } from "react";
+// Simple icon components to replace lucide-react
+const ArrowRight = () => <span>→</span>;
+const BarChart3 = () => <span>📊</span>;
+const CheckCircle2 = () => <span>✓</span>;
+const FileText = () => <span>📄</span>;
+const Globe2 = () => <span>🌐</span>;
+const Lock = () => <span>🔒</span>;
+const Mail = () => <span>✉️</span>;
+const Phone = () => <span>📞</span>;
+const ShieldCheck = () => <span>🛡️</span>;
+const Sparkles = () => <span>✨</span>;
+const Users = () => <span>👥</span>;
+const Building2 = () => <span>🏢</span>;
+const LineChartIcon = () => <span>📈</span>;
+const Banknote = () => <span>💵</span>;
+
+// Basic UI components for compatibility
+const Button = ({ children, onClick, variant = "default", size = "md", className = "", disabled = false, type = "button" }) => {
+  const baseClasses = "inline-flex items-center justify-center font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
+  const variantClasses = {
+    default: "bg-slate-900 text-white hover:bg-slate-800 focus:ring-slate-500",
+    secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200 focus:ring-slate-500",
+    ghost: "hover:bg-slate-100 focus:ring-slate-500"
+  };
+  const sizeClasses = {
+    sm: "px-3 py-2 text-sm",
+    md: "px-4 py-2",
+    lg: "px-6 py-3 text-lg"
+  };
+  
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+    >
+      {children}
+    </button>
+  );
+};
+
+const Card = ({ children, className = "" }) => (
+  <div className={`bg-white border rounded-lg shadow-sm ${className}`}>{children}</div>
+);
+
+const CardHeader = ({ children, className = "" }) => (
+  <div className={`p-6 pb-3 ${className}`}>{children}</div>
+);
+
+const CardTitle = ({ children, className = "" }) => (
+  <h3 className={`text-lg font-semibold ${className}`}>{children}</h3>
+);
+
+const CardContent = ({ children, className = "" }) => (
+  <div className={`p-6 pt-3 ${className}`}>{children}</div>
+);
+
+const Input = ({ value, onChange, placeholder, type = "text", className = "" }) => (
+  <input
+    type={type}
+    value={value}
+    onChange={onChange}
+    placeholder={placeholder}
+    className={`w-full px-3 py-2 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 ${className}`}
+  />
+);
+
+const Textarea = ({ value, onChange, placeholder, className = "" }) => (
+  <textarea
+    value={value}
+    onChange={onChange}
+    placeholder={placeholder}
+    className={`w-full px-3 py-2 border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:border-slate-500 resize-none ${className}`}
+  />
+);
+
+const Dialog = ({ open, onOpenChange, children }) => {
+  if (!open) return null;
+  
+  return (
+    <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-lg shadow-lg max-w-md w-full max-h-[85vh] overflow-auto">
+        {children}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => onOpenChange(false)}
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
+          aria-label="Close dialog"
+        >
+          ×
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+const DialogContent = ({ children, className = "" }) => (
+  <div className={`p-6 ${className}`}>{children}</div>
+);
+
+const DialogHeader = ({ children }) => (
+  <div className="mb-4">{children}</div>
+);
+
+const DialogTitle = ({ children }) => (
+  <h2 className="text-lg font-semibold">{children}</h2>
+);
+
+const DialogDescription = ({ children }) => (
+  <p className="text-slate-600 mt-2">{children}</p>
+);
+
+import {
+  ResponsiveContainer,
+  LineChart as RLineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
+
+// ---- Simple SPA router (tabs) ----
+const PAGES = [
+  { id: "home", label: "Home" },
+  { id: "solutions", label: "Solutions" },
+  { id: "industries", label: "Industries" },
+  { id: "resources", label: "Resources" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+];
+
+const Nav = ({ active, onNavigate }) => (
+  <div className="sticky top-0 z-50 w-full backdrop-blur bg-white/70 border-b">
+    <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-6">
+      <div className="flex items-center gap-2 font-semibold text-slate-900 text-lg">
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white font-bold">A</span>
+        <span>Atlas Treasury Advisory</span>
+      </div>
+      <div className="ml-auto hidden md:flex items-center gap-1">
+        {PAGES.map((p) => (
+          <Button
+            key={p.id}
+            variant={active === p.id ? "default" : "ghost"}
+            className={`rounded-2xl ${active === p.id ? "bg-slate-900" : ""}`}
+            onClick={() => onNavigate(p.id)}
+          >
+            {p.label}
+          </Button>
+        ))}
+      </div>
+      <div className="md:hidden ml-auto">
+        <select
+          className="border rounded-xl px-3 py-2"
+          value={active}
+          onChange={(e) => onNavigate(e.target.value)}
+        >
+          {PAGES.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  </div>
+);
+
+const Section = ({ children, className = "" }) => (
+  <section className={`max-w-7xl mx-auto px-4 ${className}`}>{children}</section>
+);
+
+// ---- Home ----
+const Home = ({ onDemo }) => {
+  const chartData = [
+    { name: "Q1", fees: 120 },
+    { name: "Q2", fees: 98 },
+    { name: "Q3", fees: 135 },
+    { name: "Q4", fees: 84 },
+  ];
+
+  return (
+    <div>
+      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+        <Section className="py-20 md:py-28">
+          <div className="grid md:grid-cols-2 gap-10 items-center">
+            <div>
+              <h1 className="text-4xl md:text-5xl font-semibold leading-tight">
+                Transforming Treasury into a <span className="text-emerald-400">Strategic Advantage</span>
+              </h1>
+              <p className="mt-5 text-slate-200 text-lg">
+                Atlas delivers next‑generation fee transparency, anomaly detection, and negotiation workflows—so CFOs make faster, smarter decisions with measurable impact.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button size="lg" className="rounded-2xl" onClick={onDemo}>
+                  Request a Demo <ArrowRight />
+                </Button>
+                <Button size="lg" variant="secondary" className="rounded-2xl bg-white text-slate-900" onClick={() => window.scrollTo({ top: 800, behavior: "smooth" })}>
+                  Explore Platform
+                </Button>
+              </div>
+              <div className="mt-8 flex items-center gap-6 text-sm text-slate-300">
+                <div className="flex items-center gap-2"><ShieldCheck /> SOC2‑ready</div>
+                <div className="flex items-center gap-2"><Lock /> End‑to‑end encryption</div>
+                <div className="flex items-center gap-2"><Globe2 /> Global rollouts</div>
+              </div>
+            </div>
+            <Card className="bg-white/5 border-white/10 backdrop-blur rounded-2xl">
+              <CardHeader>
+                <CardTitle className="text-white flex items-center gap-2"><BarChart3 /> Treasury Insights</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-slate-200 text-sm mb-3">Automated detection highlights outlier fees vs. contracted rates.</div>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RLineChart data={chartData} margin={{ top: 5, right: 10, bottom: 0, left: -20 }}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip />
+                      <Line type="monotone" dataKey="fees" stroke="#10b981" strokeWidth={3} dot={false} />
+                    </RLineChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="grid grid-cols-3 gap-3 mt-6">
+                  {[{label:"Avg. Savings", value:"18%"},{label:"Time Saved", value:"120+ hrs/mo"},{label:"Accuracy", value:">99%"}].map((m)=> (
+                    <div key={m.label} className="rounded-xl border border-white/10 p-3 text-center">
+                      <div className="text-2xl font-semibold text-white">{m.value}</div>
+                      <div className="text-xs text-slate-300">{m.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </Section>
+      </div>
+
+      <Section className="py-16">
+        <div className="grid md:grid-cols-3 gap-6">
+          {[
+            { icon: <LineChartIcon />, title: "Anomaly Detection AI", desc: "Surface irregular fees and billing drift in real time." },
+            { icon: <FileText />, title: "Contract Intelligence", desc: "Compare invoices vs. contracted rates across banks and entities." },
+            { icon: <Users />, title: "Negotiation Workflow", desc: "Package findings into audit trails and data‑backed asks." },
+          ].map((f) => (
+            <Card key={f.title} className="rounded-2xl">
+              <CardHeader className="flex flex-row items-center gap-3">
+                <div className="rounded-xl bg-emerald-100 text-emerald-700 p-2">{f.icon}</div>
+                <CardTitle>{f.title}</CardTitle>
+              </CardHeader>
+              <CardContent className="text-slate-600">{f.desc}</CardContent>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
+      <Section className="py-8">
+        <div className="rounded-2xl p-8 bg-gradient-to-br from-emerald-50 to-white border">
+          <div className="grid md:grid-cols-2 gap-6 items-center">
+            <div>
+              <h3 className="text-2xl font-semibold flex items-center gap-2"><Sparkles />Why Atlas</h3>
+              <ul className="mt-4 space-y-2 text-slate-700">
+                <li className="flex items-start gap-2"><CheckCircle2 /> Faster ROI with blended SaaS + success‑fee model</li>
+                <li className="flex items-start gap-2"><CheckCircle2 /> Enterprise‑grade security and auditability</li>
+                <li className="flex items-start gap-2"><CheckCircle2 /> Proven savings and reduced manual effort</li>
+              </ul>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                {k:"Enterprise", v:"SLA 99.9%"},
+                {k:"Rollout", v:"< 30 days"},
+                {k:"Integrations", v:"20+ banks"},
+                {k:"Coverage", v:"Global"},
+              ].map((m)=> (
+                <div key={m.k} className="rounded-xl border p-4 bg-white">
+                  <div className="text-sm text-slate-500">{m.k}</div>
+                  <div className="text-xl font-semibold">{m.v}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <CTA />
+    </div>
+  );
+};
+
+const CTA = () => (
+  <Section className="py-16">
+    <div className="rounded-2xl bg-slate-900 text-white p-10 flex flex-col md:flex-row items-center gap-6">
+      <div className="flex-1">
+        <h3 className="text-2xl font-semibold">Ready to see measurable impact?</h3>
+        <p className="text-slate-300 mt-2">Schedule a 20‑minute walkthrough tailored to your banking footprint.</p>
+      </div>
+      <Button size="lg" className="rounded-2xl bg-emerald-500 hover:bg-emerald-600">
+        Book a Demo
+      </Button>
+    </div>
+  </Section>
+);
+
+// ---- Solutions ----
+const Solutions = () => (
+  <Section className="py-16">
+    <div className="max-w-4xl">
+      <h2 className="text-3xl font-semibold">Solutions</h2>
+      <p className="mt-3 text-slate-700">
+        Atlas pairs seasoned advisory with a secure analytics platform to optimize bank fees, contracts, and treasury operations.
+      </p>
+    </div>
+    <div className="grid md:grid-cols-2 gap-6 mt-10">
+      {[
+        {
+          title: "Fee Reconciliation Engine",
+          icon: <Banknote />,
+          bullets: [
+            "Line‑item parsing across statements & services",
+            "Variance analysis vs. contracted rates",
+            "Automated exception routing",
+          ],
+        },
+        {
+          title: "Anomaly Detection AI",
+          icon: <BarChart3 />,
+          bullets: [
+            "Outlier detection across entities & banks",
+            "Seasonality‑aware patterning",
+            "Continuous learning from resolutions",
+          ],
+        },
+        {
+          title: "Negotiation Workflow",
+          icon: <FileText />,
+          bullets: [
+            "Data‑backed asks & audit trails",
+            "Playbooks and templated briefs",
+            "Outcome tracking & governance",
+          ],
+        },
+        {
+          title: "Reporting & Insights",
+          icon: <LineChartIcon />,
+          bullets: [
+            "Executive dashboards",
+            "Benchmarks & KPIs",
+            "Exports & API",
+          ],
+        },
+      ].map((s) => (
+        <Card key={s.title} className="rounded-2xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <span className="rounded-xl bg-slate-100 p-2">{s.icon}</span>
+              {s.title}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-2 text-slate-700">
+              {s.bullets.map((b) => (
+                <li key={b} className="flex items-start gap-2"><CheckCircle2 />{b}</li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  </Section>
+);
+
+// ---- Industries ----
+const Industries = () => (
+  <Section className="py-16">
+    <h2 className="text-3xl font-semibold">Industries</h2>
+    <p className="mt-3 text-slate-700 max-w-3xl">Built for mid‑market and enterprise organizations with complex banking relationships: multi‑entity corporates, regional banks, healthcare systems, universities, municipalities, and private equity platforms.</p>
+    <div className="grid md:grid-cols-3 gap-6 mt-10">
+      {[
+        { title: "Corporates", desc: "Reduce treasury costs by up to 30% with automated fee intelligence.", icon: <Building2 /> },
+        { title: "Banks", desc: "Internal pricing transparency and competitive benchmarking.", icon: <ShieldCheck /> },
+        { title: "Healthcare & Public", desc: "Every dollar counts—ensure contractual compliance.", icon: <Users /> },
+      ].map((i) => (
+        <Card key={i.title} className="rounded-2xl">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <span className="rounded-xl bg-slate-100 p-2">{i.icon}</span>
+              {i.title}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-slate-700">{i.desc}</CardContent>
+        </Card>
+      ))}
+    </div>
+  </Section>
+);
+
+// ---- Resources ----
+const Resources = () => (
+  <Section className="py-16">
+    <h2 className="text-3xl font-semibold">Insights & Resources</h2>
+    <p className="mt-3 text-slate-700 max-w-3xl">Practical guidance for CFOs and treasury leaders. Subscribe for reports, playbooks, and benchmarks.</p>
+    <div className="grid md:grid-cols-3 gap-6 mt-10">
+      {[
+        { title: "2025 Treasury Fee Benchmarking Report", tag: "Report", blurb: "Market‑wide view of pricing and savings opportunities." },
+        { title: "AI in Treasury: A Practical Playbook", tag: "Guide", blurb: "From anomaly detection to automated negotiations." },
+        { title: "Case Study: Multi‑Bank Fee Optimization", tag: "Case Study", blurb: "How a diversified corporate cut costs in 60 days." },
+      ].map((r) => (
+        <Card key={r.title} className="rounded-2xl">
+          <CardHeader>
+            <CardTitle className="text-xl">{r.title}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="inline-flex items-center gap-2 text-xs rounded-full bg-slate-100 px-3 py-1 text-slate-600">{r.tag}</div>
+            <p className="mt-3 text-slate-700">{r.blurb}</p>
+            <div className="mt-4">
+              <Button className="rounded-2xl" variant="secondary">Download</Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  </Section>
+);
+
+// ---- About ----
+const About = () => (
+  <div>
+    <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white">
+      <Section className="py-16">
+        <h2 className="text-3xl font-semibold">About Atlas Treasury Advisory</h2>
+        <p className="mt-3 text-slate-200 max-w-3xl">Founded at the intersection of finance and technology, Atlas helps organizations uncover hidden costs and turn treasury into a strategic advantage. We combine seasoned advisory with next‑generation analytics to deliver measurable results.</p>
+      </Section>
+    </div>
+    <Section className="py-12">
+      <div className="grid md:grid-cols-3 gap-6">
+        {[
+          { k: "Founded", v: `${new Date().getFullYear()}` },
+          { k: "Headquarters", v: "TX & WY" },
+          { k: "Security", v: "SOC2‑ready" },
+        ].map((m) => (
+          <Card key={m.k} className="rounded-2xl">
+            <CardHeader><CardTitle>{m.k}</CardTitle></CardHeader>
+            <CardContent className="text-2xl font-semibold">{m.v}</CardContent>
+          </Card>
+        ))}
+      </div>
+    </Section>
+  </div>
+);
+
+// ---- Contact ----
+const Contact = () => {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", company: "", message: "" });
+  const canSubmit = form.name && form.email && form.message;
+
+  const submit = () => {
+    console.log("Form submitted:", form);
+    setOpen(true);
+  };
+
+  return (
+    <Section className="py-16">
+      <div className="max-w-3xl">
+        <h2 className="text-3xl font-semibold">Contact Sales</h2>
+        <p className="mt-3 text-slate-700">Tell us a bit about your banking footprint and we'll tailor a walkthrough.</p>
+      </div>
+      <div className="grid md:grid-cols-2 gap-4 mt-8 max-w-3xl">
+        <div>
+          <label className="text-sm text-slate-600">Full Name</label>
+          <Input value={form.name} onChange={(e)=>setForm({...form, name: e.target.value})} placeholder="Jane Doe" className="rounded-xl mt-1"/>
+        </div>
+        <div>
+          <label className="text-sm text-slate-600">Work Email</label>
+          <Input type="email" value={form.email} onChange={(e)=>setForm({...form, email: e.target.value})} placeholder="jane@company.com" className="rounded-xl mt-1"/>
+        </div>
+        <div className="md:col-span-2">
+          <label className="text-sm text-slate-600">Company</label>
+          <Input value={form.company} onChange={(e)=>setForm({...form, company: e.target.value})} placeholder="Acme Corp" className="rounded-xl mt-1"/>
+        </div>
+        <div className="md:col-span-2">
+          <label className="text-sm text-slate-600">Message</label>
+          <Textarea value={form.message} onChange={(e)=>setForm({...form, message: e.target.value})} placeholder="Briefly describe your treasury challenges…" className="rounded-xl mt-1 min-h-[120px]"/>
+        </div>
+        <div className="md:col-span-2 flex items-center gap-3">
+          <Button type="submit" disabled={!canSubmit} className="rounded-2xl" onClick={submit}>
+            <Mail /> Send Message
+          </Button>
+          <div className="text-slate-500 text-sm flex items-center gap-2"><Lock />Your inquiry is securely logged.</div>
+        </div>
+      </div>
+
+      <div className="mt-10 grid md:grid-cols-3 gap-4 max-w-3xl">
+        <Card className="rounded-2xl"><CardContent className="p-4 flex items-center gap-3"><Phone /> +1 (555) 555‑0199</CardContent></Card>
+        <Card className="rounded-2xl"><CardContent className="p-4 flex items-center gap-3"><Mail /> sales@atlas‑treasury.com</CardContent></Card>
+        <Card className="rounded-2xl"><CardContent className="p-4 flex items-center gap-3"><Globe2 /> Dallas, TX • Cheyenne, WY</CardContent></Card>
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Message Received</DialogTitle>
+            <DialogDescription>
+              Thank you for contacting Atlas Treasury Advisory. A member of our team will review your request and respond within 1–2 business days.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-3">
+            <Button className="rounded-2xl" onClick={() => setOpen(false)}>Return to Site</Button>
+            <Button variant="secondary" className="rounded-2xl" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Explore Solutions</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </Section>
+  );
+};
+
+// ---- Footer ----
+const Footer = () => (
+  <footer className="border-t mt-12">
+    <Section className="py-10">
+      <div className="grid md:grid-cols-4 gap-6 text-sm">
+        <div>
+          <div className="flex items-center gap-2 font-semibold text-slate-900 text-lg">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white font-bold">A</span>
+            <span>Atlas Treasury Advisory</span>
+          </div>
+          <p className="text-slate-600 mt-3">Where corporate finance meets intelligent innovation.</p>
+        </div>
+        <div>
+          <div className="font-semibold mb-2">Company</div>
+          <ul className="space-y-1 text-slate-600">
+            {["About", "Careers", "Security"].map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <div className="font-semibold mb-2">Resources</div>
+          <ul className="space-y-1 text-slate-600">
+            {["Blog", "Reports", "Guides"].map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <div className="font-semibold mb-2">Legal</div>
+          <ul className="space-y-1 text-slate-600">
+            {["Privacy Policy", "Terms of Service", "Security & Compliance"].map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="text-xs text-slate-500 mt-6">© {new Date().getFullYear()} Atlas Treasury Advisory. All rights reserved.</div>
+    </Section>
+  </footer>
+);
+
+// ---- App ----
+export default function App() {
+  const [active, setActive] = useState("home");
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      <Nav active={active} onNavigate={setActive} />
+      {active === "home" && <Home onDemo={() => setActive("contact")} />}
+      {active === "solutions" && <Solutions />}
+      {active === "industries" && <Industries />}
+      {active === "resources" && <Resources />}
+      {active === "about" && <About />}
+      {active === "contact" && <Contact />}
+      <Footer />
+    </div>
+  );
+}
